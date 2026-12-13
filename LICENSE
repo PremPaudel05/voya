@@ -5,8 +5,10 @@ Copyright (c) 2026 Prem Paudel. All rights reserved, subject to the exceptions b
 New original contributions
 
 New original Voya code and documentation first introduced after commit
-2e33c74d3c9b063d916bbae6096ac83a60f39e0b are not offered under an open-source
-license. Except as permitted by applicable law or a separate written agreement,
+9a0edf265c3688c7f0762fc43696f6b3ffaf9368 (identified as commit
+2e33c74d3c9b063d916bbae6096ac83a60f39e0b before the repository history was
+rewritten on 2026-12-13; the commit content is unchanged) are not offered under
+an open-source license. Except as permitted by applicable law or a separate written agreement,
 no permission is granted to use, copy, modify, distribute, sublicense, or sell
 those new original contributions without prior written permission from the
 copyright holder. This applies to both commercial and noncommercial reuse.

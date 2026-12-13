@@ -38,7 +38,7 @@ You can also use Voya to gather ideas for a trip, including suggested itinerarie
 ## License
 
 New original Voya code and documentation introduced after commit
-[`2e33c74`](https://github.com/PremPaudel05/voya/commit/2e33c74d3c9b063d916bbae6096ac83a60f39e0b)
+[`9a0edf2`](https://github.com/PremPaudel05/voya/commit/9a0edf265c3688c7f0762fc43696f6b3ffaf9368)
 are **proprietary and require prior written permission from Prem Paudel to reuse**,
 including for noncommercial projects. See [LICENSE](LICENSE) for the scope and exceptions.
 
