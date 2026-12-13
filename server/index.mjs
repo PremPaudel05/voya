@@ -2,7 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import bodyParser from 'body-parser';
 import helmet from 'helmet';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { resolveCountry, resolveCountryCode } from './countryIdentity.mjs';
 import { photoService, publicPhoto } from './photoService.mjs';
 import { additionalAttractions, correctAttraction } from './attractionCorrections.mjs';
@@ -20,6 +20,13 @@ import { getCountryContent } from './content/index.mjs';
 import { getCountryFestivals } from './content/festivals.mjs';
 
 const app = express();
+
+// Vercel's edge overwrites X-Forwarded-For with the real client address, so one
+// proxy hop is trusted there; otherwise every visitor would share one rate limit.
+// Locally nothing is trusted, so the header cannot be spoofed to dodge limits.
+if (process.env.VERCEL) app.set('trust proxy', 1);
+// Flat key=value query strings only: no nested objects or arrays from the URL.
+app.set('query parser', 'simple');
 
 // Security headers
 app.use(helmet({
@@ -53,7 +60,8 @@ app.use(cors({
   },
 }));
 
-app.use(bodyParser.json({ limit: '1mb' }));
+// No public route reads a request body; keep any accidental one tiny.
+app.use(bodyParser.json({ limit: '16kb' }));
 
 // Health check endpoint for deployment diagnostics
 app.get('/api/health', (_req, res) => {
@@ -2479,8 +2487,9 @@ app.get('/api/country', async (req, res) => {
     res.set('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
     return res.json(response);
   } catch (err) {
+    // Details stay in the server log; visitors never see internal messages.
     console.error(err);
-    return res.status(500).json({ error: err?.message || String(err) });
+    return res.status(500).json({ error: 'This country guide could not be loaded. Please try again shortly.' });
   }
 });
 
@@ -2488,6 +2497,19 @@ app.get('/api/country', async (req, res) => {
 app.all(['/api/plan', '/plan', '/api/itinerary', '/itinerary', '/api/chat', '/chat'], (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   return res.status(410).json({ code: 'PLANNER_MOVED', error: 'Please refresh Voya and use the signed-in trip planner.' });
+});
+
+// Unknown API paths get a plain JSON 404 instead of Express's default page.
+app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found.' }));
+
+// Last line of defence: no stack traces, file paths or library messages ever
+// reach the browser, even for CORS rejections or malformed requests.
+app.use((err, _req, res, _next) => {
+  const status = err?.message === 'Not allowed by CORS' ? 403 : Number(err?.status || err?.statusCode) || 500;
+  if (status >= 500) console.error(err);
+  res.setHeader('Cache-Control', 'no-store');
+  return res.status(status >= 400 && status < 600 ? status : 500)
+    .json({ error: status === 403 ? 'Request not allowed.' : status < 500 ? 'Bad request.' : 'Something went wrong. Please try again shortly.' });
 });
 
 // Only start the server when running locally (not on Vercel)
