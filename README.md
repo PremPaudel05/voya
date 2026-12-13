@@ -2,7 +2,7 @@
 
 > Pick a country. Explore its culture, food, landmarks, and everyday life — free, with no account needed to explore.
 
-![Voya Preview](preview.png)
+![Voya Preview](docs/images/preview.png)
 
 ## About
 
@@ -28,12 +28,26 @@ You can also use Voya to gather ideas for a trip, including suggested itinerarie
 
 - React + TypeScript + Vite
 - Tailwind CSS + Framer Motion
-- Claude AI API
-- Vercel (deployment)
+- Express API on Vercel (country guides and photos)
+- Cloudflare Workers + D1 + Workers AI (accounts and trip planner)
+
+## Project structure
+
+| Folder | What's inside |
+|---|---|
+| `src/` | The website: pages, components, styles |
+| `public/` | Static files served as-is (logo, icons) |
+| `server/` | Country guide and photo API, plus bundled country content |
+| `api/` | Vercel entry points for the server |
+| `cloudflare/` | Accounts, sign-in and the trip planner |
+| `shared/` | Code used by both the website and Cloudflare |
+| `test/` | Automated tests |
+| `scripts/` | Optional maintenance tasks |
+| `docs/` | Design notes and screenshots |
 
 ## Live
 
-[voya.travel](https://voya.travel)
+[voyatravel.vercel.app](https://voyatravel.vercel.app)
 
 ## License
 
